@@ -104,7 +104,8 @@ prints the file path for you to open by hand.
 2. **Extract links** - a regex finds every `[[wikilink]]` in each body.
 3. **Build graph** - one node per file; a real edge for each wikilink that resolves to a
    known node, a ghost node + edge for one that doesn't; `MEMORY.md` (if present) becomes
-   an index node with edges to the files it links to.
+   an index node with edges to the files it links to. To follow a link, click its dot on
+   the map: inside an opened note, `[[wikilinks]]` are plain text.
 4. **Style** - each `metadata.type` gets a fixed, distinct color; ghost and index nodes
    get a shared neutral color. A node with more connections is drawn bigger, but only
    gently, so that it does not cover its neighbors: one with 11 connections is about one
