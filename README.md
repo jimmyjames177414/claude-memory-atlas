@@ -52,8 +52,18 @@ A `[[wikilink]]` that doesn't match any known file's `name` still becomes a node
 
 ## Quick start
 
+You need Node 18 or newer, and git (`npx` uses it to fetch the tool).
+
+Claude Code keeps one memory folder for each project. See which ones you have:
+
 ```bash
-npx github:jimmyjames177414/claude-memory-atlas ~/.claude/projects/*/memory
+ls -d ~/.claude/projects/*/memory
+```
+
+Then give the tool one of them, for example:
+
+```bash
+npx github:jimmyjames177414/claude-memory-atlas ~/.claude/projects/-home-you-my-project/memory
 ```
 
 Or clone and install locally:
@@ -63,7 +73,7 @@ git clone https://github.com/jimmyjames177414/claude-memory-atlas.git
 cd claude-memory-atlas
 npm install
 npm run build
-node dist/index.js ~/.claude/projects/*/memory
+node dist/index.js ~/.claude/projects/-home-you-my-project/memory
 ```
 
 ### CLI options
