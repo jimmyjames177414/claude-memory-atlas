@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import vm from 'node:vm';
 import { renderHtml } from '../src/render.js';
 import type { MemoryGraph } from '../src/graph.js';
 
@@ -32,5 +33,24 @@ describe('renderHtml', () => {
     const graph: MemoryGraph = { nodes: [], edges: [] };
     const html = renderHtml(graph, 'window.ForceGraph = function fakeBundle() {};');
     expect(html).toContain('window.ForceGraph = function fakeBundle()');
+  });
+
+  it('keeps hold of the pointer from the moment the graph is pressed, so a drag may end over the panel', () => {
+    const html = renderHtml({ nodes: [], edges: [] }, '/* fake force-graph bundle */');
+    const clientJs = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)![1];
+
+    const graphListeners: Record<string, (e: unknown) => void> = {};
+    const element = (id: string) => ({
+      textContent: '{"nodes":[],"links":[]}',
+      addEventListener: (type: string, fn: (e: unknown) => void) => {
+        if (id === 'graph') graphListeners[type] = fn;
+      },
+    });
+    const chain: unknown = new Proxy(() => chain, { get: () => chain, apply: () => chain });
+    vm.runInNewContext(clientJs, { document: { getElementById: element }, ForceGraph: chain });
+
+    const captured: number[] = [];
+    graphListeners.pointerdown?.({ pointerId: 7, target: { setPointerCapture: (id: number) => captured.push(id) } });
+    expect(captured).toEqual([7]);
   });
 });

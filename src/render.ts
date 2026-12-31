@@ -122,7 +122,12 @@ const CLIENT_JS = `
     panel.classList.remove('open');
   });
 
-  ForceGraph()(document.getElementById('graph'))
+  // Without the capture, a drag that ends over the panel never reaches the graph, which
+  // then takes the next click for the end of that drag.
+  var graph = document.getElementById('graph');
+  graph.addEventListener('pointerdown', function (e) { e.target.setPointerCapture(e.pointerId); });
+
+  ForceGraph()(graph)
     .graphData(data)
     .nodeId('id')
     .nodeLabel(function (n) { return n.description ? (n.id + ' - ' + n.description) : n.id; })
