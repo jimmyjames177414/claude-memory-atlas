@@ -54,4 +54,23 @@ Body.`;
     const result = parseMemoryFileContent(raw, 'blank-name.md');
     expect('error' in result).toBe(true);
   });
+
+  it('reads a description that holds a colon and a space without quotes', () => {
+    const raw = '---\nname: deploys\ndescription: Deploys: "Thursdays" only\nmetadata:\n  type: project\n---\ndescription: body text stays: as it is\n';
+    for (const text of [raw, raw, raw.replaceAll('\n', '\r\n')]) {
+      const result = parseMemoryFileContent(text, 'deploys.md');
+      if ('error' in result) throw new Error(result.error);
+      expect(result.name).toBe('deploys');
+      expect(result.description).toBe('Deploys: "Thursdays" only');
+      expect(result.type).toBe('project');
+      expect(result.body.trim()).toBe('description: body text stays: as it is');
+    }
+  });
+
+  it('still reports frontmatter that is broken in another way, every time', () => {
+    const raw = '---\nname: broken\nmetadata: [unclosed\n---\nBody.';
+    for (let i = 0; i < 2; i++) {
+      expect(parseMemoryFileContent(raw, 'broken.md')).toEqual({ error: expect.stringContaining('invalid frontmatter') });
+    }
+  });
 });
