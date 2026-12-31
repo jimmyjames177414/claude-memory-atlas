@@ -106,9 +106,11 @@ prints the file path for you to open by hand.
    known node, a ghost node + edge for one that doesn't; `MEMORY.md` (if present) becomes
    an index node with edges to the files it links to.
 4. **Style** - each `metadata.type` gets a fixed, distinct color; ghost and index nodes
-   get a shared neutral color. Node radius scales with how many connections it has, with
-   a floor so isolated nodes stay visible. Older nodes fade slightly toward a minimum
-   opacity based on file modification time.
+   get a shared neutral color. A node with more connections is drawn bigger, but only
+   gently, so that it does not cover its neighbors: one with 11 connections is about one
+   and a half times as wide as one with none. Older nodes fade toward a minimum opacity.
+   Age is the file's date on disk, so after a `git clone`, or a copy that does not keep
+   dates, all notes look equally new.
 5. **Render** - each node's markdown body is converted to HTML at generate-time with
    `marked`. The graph data, the [force-graph](https://github.com/vasturiano/force-graph)
    rendering library, and a small vanilla-JS click handler are all inlined into one HTML
