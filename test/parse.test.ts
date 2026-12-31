@@ -73,4 +73,11 @@ Body.`;
       expect(parseMemoryFileContent(raw, 'broken.md')).toEqual({ error: expect.stringContaining('invalid frontmatter') });
     }
   });
+
+  it('reads a type at the top level, and prefers metadata.type when both are there', () => {
+    expect(parseMemoryFileContent('---\nname: a\ntype: feedback\n---\nBody.', 'a.md')).toMatchObject({ type: 'feedback' });
+    expect(
+      parseMemoryFileContent('---\nname: a\ntype: feedback\nmetadata:\n  type: user\n---\nBody.', 'a.md'),
+    ).toMatchObject({ type: 'user' });
+  });
 });

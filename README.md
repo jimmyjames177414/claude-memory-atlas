@@ -41,7 +41,8 @@ one `.html` file you can email, commit, or drag into a browser tab.
   memory files by their `name` value.
   ```
 
-  `metadata.type` is one of: `user`, `feedback`, `project`, `reference`.
+  `metadata.type` is one of: `user`, `feedback`, `project`, `reference`. A `type:` at the
+  top level works too.
 
 - Optionally, a `MEMORY.md` file: a plain markdown index with lines like
   `- [Title](some-file.md) — one-line hook`. It's treated as an index node with an

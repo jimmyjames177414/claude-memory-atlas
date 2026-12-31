@@ -16,6 +16,7 @@ export interface ParseError {
 interface FrontmatterData {
   name?: unknown;
   description?: unknown;
+  type?: unknown;
   metadata?: { type?: unknown };
 }
 
@@ -61,7 +62,8 @@ export function parseMemoryFileContent(raw: string, sourceLabel: string): Parsed
     return { error: 'missing required "name" field' };
   }
 
-  const type = typeof data.metadata?.type === 'string' ? data.metadata.type : 'reference';
+  const rawType = data.metadata?.type ?? data.type;
+  const type = typeof rawType === 'string' ? rawType : 'reference';
 
   return {
     name: data.name,
