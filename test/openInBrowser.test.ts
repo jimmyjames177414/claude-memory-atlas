@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const spawnMock = vi.fn();
+const execFileSyncMock = vi.fn();
 vi.mock('node:child_process', () => ({
   spawn: (...args: unknown[]) => spawnMock(...args),
+  execFileSync: (...args: unknown[]) => execFileSyncMock(...args),
 }));
 
 const { openInBrowser } = await import('../src/openInBrowser.js');
@@ -23,6 +25,9 @@ function makeFailingChild() {
 describe('openInBrowser', () => {
   beforeEach(() => {
     spawnMock.mockReset();
+    execFileSyncMock.mockReset().mockImplementation(() => {
+      throw new Error('ENOENT');
+    });
   });
 
   it('spawns the first candidate detached, with stdio ignored, and unrefs it', () => {
@@ -61,5 +66,16 @@ describe('openInBrowser', () => {
     expect(logSpy).toHaveBeenCalledWith(expect.stringContaining('Could not auto-open'));
     expect(logSpy).toHaveBeenCalledWith(expect.stringContaining('/tmp/test.html'));
     logSpy.mockRestore();
+  });
+
+  it('gives explorer.exe a Windows path when wslpath can make one', () => {
+    execFileSyncMock.mockReset().mockReturnValue('C:\\notes\\test.html\n');
+    spawnMock.mockImplementationOnce(() => makeFailingChild()).mockImplementationOnce(() => makeWorkingChild());
+
+    openInBrowser('/mnt/c/notes/test.html');
+
+    expect(execFileSyncMock).toHaveBeenCalledWith('wslpath', ['-w', '/mnt/c/notes/test.html'], expect.anything());
+    expect(spawnMock).toHaveBeenNthCalledWith(1, 'wslview', ['/mnt/c/notes/test.html'], expect.anything());
+    expect(spawnMock).toHaveBeenNthCalledWith(2, 'explorer.exe', ['C:\\notes\\test.html'], expect.anything());
   });
 });

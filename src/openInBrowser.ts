@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 
 // wslview first (WSL -> Windows default browser), then the native openers.
 const CANDIDATES = ['wslview', 'explorer.exe', 'xdg-open', 'open'];
@@ -19,7 +19,16 @@ function tryNext(remaining: string[], filePath: string): void {
     console.log(`Could not auto-open a browser. Open this file manually: ${filePath}`);
     return;
   }
-  const child = spawn(cmd, [filePath], { stdio: 'ignore', detached: true });
+  const child = spawn(cmd, [cmd === 'explorer.exe' ? toWindowsPath(filePath) : filePath], { stdio: 'ignore', detached: true });
   child.on('error', () => tryNext(rest, filePath));
   child.unref();
+}
+
+/** explorer.exe cannot open a Linux path. Outside WSL there is no wslpath, and the path stays as it is. */
+function toWindowsPath(filePath: string): string {
+  try {
+    return execFileSync('wslpath', ['-w', filePath], { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return filePath;
+  }
 }
