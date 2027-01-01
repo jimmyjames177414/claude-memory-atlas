@@ -15,6 +15,10 @@
   <img src="https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg" alt="Node >=18">
 </p>
 
+https://github.com/user-attachments/assets/f8198fb3-d431-46d7-aa3f-858a5d3ec738
+
+<p align="center"><sub>84 seconds, with sound: Claude Code still believes an old note about a made-up bakery, and the graph shows which one. The bakery is invented, the page is a real recording. The voices are computer-made.</sub></p>
+
 <p align="center">
   <img src="docs/demo.png" width="720" alt="Example memory graph, rendered from the repo's own test fixtures">
   <br>
