@@ -74,6 +74,15 @@ Body.`;
     }
   });
 
+  it('never runs a note that is written as a program', () => {
+    const ran = globalThis as { atlasRan?: boolean };
+    for (const kind of ['js', 'javascript']) {
+      const raw = `---${kind}\n{ name: (globalThis.atlasRan = true) && 'x' }\n---\nBody.`;
+      expect(parseMemoryFileContent(raw, 'program.md')).toEqual({ error: expect.stringContaining('is not run') });
+    }
+    expect(ran.atlasRan).toBeUndefined();
+  });
+
   it('reads a type at the top level, and prefers metadata.type when both are there', () => {
     expect(parseMemoryFileContent('---\nname: a\ntype: feedback\n---\nBody.', 'a.md')).toMatchObject({ type: 'feedback' });
     expect(

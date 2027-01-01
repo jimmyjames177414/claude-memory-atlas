@@ -32,6 +32,10 @@ function quotePlainValues(raw: string): string {
   );
 }
 
+// gray-matter would run a note that starts with `---js` as a program, on this computer
+const refuse = { parse: () => { throw new Error('code in the frontmatter is not run'); } };
+const OPTIONS = { engines: { js: refuse, javascript: refuse } };
+
 /**
  * Pure parse of one memory file's raw text. Does not touch the filesystem so it can be
  * unit tested with inline strings; `loadMemoryDir` fills in `mtimeMs` from a real stat.
@@ -48,9 +52,9 @@ export function parseMemoryFileContent(raw: string, sourceLabel: string): Parsed
     // parse and hands it back as an empty one the next time.
     let parsed: { data: unknown; content: string };
     try {
-      parsed = matter(raw, {});
+      parsed = matter(raw, OPTIONS);
     } catch {
-      parsed = matter(quotePlainValues(raw), {});
+      parsed = matter(quotePlainValues(raw), OPTIONS);
     }
     data = parsed.data as FrontmatterData;
     body = parsed.content;

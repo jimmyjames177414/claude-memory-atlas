@@ -115,12 +115,14 @@ prints the file path for you to open by hand.
 5. **Render** - each node's markdown body is converted to HTML at generate-time with
    `marked`. The graph data, the [force-graph](https://github.com/vasturiano/force-graph)
    rendering library, and a small vanilla-JS click handler are all inlined into one HTML
-   file - nothing is loaded from a CDN or a server.
+   file - the page itself loads nothing from a CDN or a server. A note with a picture from
+   the internet fetches that picture when you open the note.
 6. **Open** - the generated file is opened in your default browser, best-effort.
 
 ### A note on trust
 
-Rendered markdown bodies are inserted as HTML (via `marked`) with no sanitization pass.
+Descriptions and rendered markdown bodies (via `marked`) are inserted as HTML with no
+sanitization pass.
 That's fine for your own memory files - you already trust yourself - but if you point
 this at a directory containing files from someone else, a crafted file could run script
 in your browser when you open the result. Only run it against memory directories you
